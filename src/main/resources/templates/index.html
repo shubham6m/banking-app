@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 32px 16px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #ffffff;
+            padding: 24px 28px;
+            border-radius: 14px 14px 0 0;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .header p {
+            font-size: 0.92rem;
+            color: #cbd5e1;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 0 0 14px 14px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            padding: 22px 24px;
+        }
+        .alert-error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .alert-success {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+        .btn-deposit {
+            background-color: #047857;
+            color: #ffffff;
+        }
+        .btn-withdraw {
+            background-color: #b45309;
+            color: #ffffff;
+        }
+        .btn-danger {
+            background-color: #b91c1c;
+            color: #ffffff;
+            padding: 7px 12px;
+            font-size: 0.82rem;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #0f172a;
+        }
+        .panel {
+            display: none;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .panel.active {
+            display: block;
+        }
+        .panel h2 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: end;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 160px;
+        }
+        .field label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .field input {
+            padding: 9px 12px;
+            border: 1px solid #94a3b8;
+            border-radius: 7px;
+            font-size: 0.9rem;
+        }
+        .hint {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 8px;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            text-align: left;
+            padding: 13px 18px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+        }
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+        .balance {
+            font-weight: 600;
+            color: #047857;
+            font-variant-numeric: tabular-nums;
+        }
+        .empty-state {
+            text-align: center;
+            color: #64748b;
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Banking App</h1>
+            <p>View live accounts in MySQL and use the buttons below to create an account, deposit, withdraw, or delete.</p>
+        </div>
+
+        <div class="card">
+            <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}">Error message</div>
+            <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}">Success message</div>
+
+            <div class="toolbar">
+                <button type="button" class="btn btn-primary" onclick="togglePanel('create-panel')">+ Create Account</button>
+                <button type="button" class="btn btn-deposit" onclick="togglePanel('deposit-panel')">Deposit Money</button>
+                <button type="button" class="btn btn-withdraw" onclick="togglePanel('withdraw-panel')">Withdraw Money</button>
+                <a class="btn btn-secondary" th:href="@{/}">Refresh List</a>
+            </div>
+
+            <div id="create-panel" class="panel">
+                <h2>Create New Account</h2>
+                <form th:action="@{/ui/accounts}" method="post" class="form-row">
+                    <div class="field">
+                        <label for="holderName">Account Holder Name</label>
+                        <input id="holderName" name="accountHolderName" type="text" required placeholder="e.g. Rohan Sharma">
+                    </div>
+                    <div class="field">
+                        <label for="initialBalance">Initial Balance</label>
+                        <input id="initialBalance" name="balance" type="number" step="0.01" min="0" required placeholder="e.g. 5000">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Account</button>
+                </form>
+                <p class="hint">Creates a new bank account record and refreshes the table.</p>
+            </div>
+
+            <div id="deposit-panel" class="panel">
+                <h2>Deposit Money</h2>
+                <form th:action="@{/ui/accounts/deposit}" method="post" class="form-row">
+                    <div class="field">
+                        <label for="depId">Account ID</label>
+                        <input id="depId" name="id" type="number" min="1" required placeholder="e.g. 2">
+                    </div>
+                    <div class="field">
+                        <label for="depAmount">Amount to Add</label>
+                        <input id="depAmount" name="amount" type="number" step="0.01" min="0.01" required placeholder="e.g. 1000">
+                    </div>
+                    <button type="submit" class="btn btn-deposit">Confirm Deposit</button>
+                </form>
+                <p class="hint">Adds funds to the matching account ID shown in the table below.</p>
+            </div>
+
+            <div id="withdraw-panel" class="panel">
+                <h2>Withdraw Money</h2>
+                <form th:action="@{/ui/accounts/withdraw}" method="post" class="form-row">
+                    <div class="field">
+                        <label for="withId">Account ID</label>
+                        <input id="withId" name="id" type="number" min="1" required placeholder="e.g. 2">
+                    </div>
+                    <div class="field">
+                        <label for="withAmount">Amount to Withdraw</label>
+                        <input id="withAmount" name="amount" type="number" step="0.01" min="0.01" required placeholder="e.g. 500">
+                    </div>
+                    <button type="submit" class="btn btn-withdraw">Confirm Withdraw</button>
+                </form>
+                <p class="hint">Deducts funds if the account ID exists and has sufficient balance.</p>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Account Holder</th>
+                            <th>Balance</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(accounts)}">
+                            <td colspan="4" class="empty-state">No accounts found. Click "+ Create Account" above to add one.</td>
+                        </tr>
+                        <tr th:each="acc : ${accounts}">
+                            <td th:text="${acc.id}">1</td>
+                            <td th:text="${acc.accountHolderName}">Name</td>
+                            <td class="balance" th:text="${acc.balance}">0.00</td>
+                            <td>
+                                <form th:action="@{/ui/accounts/{id}/delete(id=${acc.id})}" method="post">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePanel(panelId) {
+            const target = document.getElementById(panelId);
+            const isOpen = target.classList.contains('active');
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            if (!isOpen) {
+                target.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
